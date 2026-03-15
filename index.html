@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Carta</title>
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+font-family:Arial;
+color:white;
+overflow:hidden;
+background: radial-gradient(ellipse at bottom,#0d1d31 0%,#000 100%);
+}
+
+/* ESTRELLAS */
+
+#stars{
+position:absolute;
+width:1px;
+height:1px;
+background:transparent;
+box-shadow:
+100px 200px white,
+300px 400px white,
+500px 100px white,
+700px 600px white,
+900px 300px white,
+1100px 700px white,
+1300px 200px white,
+1500px 500px white,
+1700px 100px white,
+1900px 600px white;
+animation:starsMove 120s linear infinite;
+}
+
+@keyframes starsMove{
+from{transform:translateY(0);}
+to{transform:translateY(-2000px);}
+}
+
+/* ESTRELLA FUGAZ */
+
+.shooting-star{
+position:absolute;
+width:3px;
+height:3px;
+background:white;
+box-shadow:0 0 10px white,0 0 20px white;
+opacity:0;
+}
+
+@keyframes shoot{
+
+0%{
+transform:translate(-200px,-200px);
+opacity:0;
+}
+
+10%{
+opacity:1;
+}
+
+100%{
+transform:translate(1400px,900px);
+opacity:0;
+}
+
+}
+
+/* SOBRE */
+
+.sobre{
+width:340px;
+height:220px;
+background:#ff6b81;
+position:relative;
+cursor:pointer;
+border-radius:8px;
+box-shadow:0 10px 30px rgba(0,0,0,0.5);
+display:none;
+}
+
+.tapa{
+position:absolute;
+width:100%;
+height:100%;
+background:#ff4757;
+clip-path:polygon(0 0,100% 0,50% 50%);
+transform-origin:top;
+transition:1s;
+}
+
+.carta{
+position:absolute;
+top:20px;
+left:20px;
+right:20px;
+bottom:20px;
+background:linear-gradient(135deg,#ffffff,#f1f1f1);
+border-radius:15px;
+padding:25px;
+opacity:0;
+color:#333;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+box-shadow:
+0 10px 30px rgba(0,0,0,0.3),
+0 0 20px rgba(255,255,255,0.3);
+}
+
+.abierto .tapa{
+transform:rotateX(180deg);
+}
+
+.abierto .carta{
+opacity:1;
+transform:translateY(-40px);
+transition:1s;
+}
+
+h2{
+text-align:center;
+color:#ff4d6d;
+text-shadow:0 0 10px rgba(255,77,109,0.7);
+}
+
+/* BOTONES */
+
+button{
+padding:10px 20px;
+border:none;
+background:linear-gradient(45deg,#ff4d6d,#ff758f);
+color:white;
+border-radius:25px;
+cursor:pointer;
+margin:5px;
+font-size:15px;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.1);
+box-shadow:0 0 10px #ff4d6d;
+}
+
+/* FINAL */
+
+.final{
+display:none;
+text-align:center;
+max-width:500px;
+}
+
+/* MENSAJE FINAL */
+
+.mensajeFinal{
+display:none;
+text-align:center;
+font-size:40px;
+max-width:700px;
+animation:aparecer 2s;
+}
+
+@keyframes aparecer{
+from{opacity:0;transform:scale(0.7);}
+to{opacity:1;transform:scale(1);}
+}
+
+/* PARTICULAS */
+
+.particula{
+position:absolute;
+width:4px;
+height:4px;
+background:white;
+border-radius:50%;
+opacity:0.8;
+animation:flotar 6s infinite;
+}
+
+@keyframes flotar{
+
+0%{
+transform:translateY(0);
+opacity:1;
+}
+
+100%{
+transform:translateY(-200px);
+opacity:0;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="stars"></div>
+
+<div id="historia"></div>
+
+<div class="sobre" onclick="abrirCarta()" id="sobre">
+
+<div class="tapa"></div>
+
+<div class="carta">
+
+<div>
+<h2>Para ti</h2>
+<p id="texto"></p>
+</div>
+
+<div>
+<button onclick="anterior()">Anterior</button>
+<button onclick="siguiente()">Siguiente</button>
+</div>
+
+</div>
+
+</div>
+
+<div class="final" id="final">
+
+<p>
+Mira qué tan importante eres que no hago mis tareas  
+y te estoy haciendo esto eh 😤
+</p>
+
+<p><b>Ándale ¿sí?</b></p>
+
+<button onclick="respuesta()">Sí</button>
+<button onclick="respuesta()">Sí</button>
+
+</div>
+
+<div class="mensajeFinal" id="mensajeFinal">
+
+<p>Sabía que dirías que sí 😌</p>
+
+<p>Eres alguien muy especial.</p>
+
+<p>Ahora sí… creo que debería ir a hacer mis tareas 😅</p>
+
+<button onclick="botonSecreto()">no presionar</button>
+
+<p id="secreto"></p>
+
+</div>
+
+<!-- MUSICA -->
+
+<audio id="musica" loop>
+<source src="musica1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* HISTORIA */
+
+let historia=[
+"Quería decir algo...",
+"pero no sabía cómo empezar.",
+"Así que hice algo diferente.",
+"Una pequeña página solo para ti."
+];
+
+let paso=0;
+
+function siguienteHistoria(){
+
+let h=document.getElementById("historia");
+
+h.innerText=historia[paso];
+
+paso++;
+
+if(paso<historia.length){
+
+setTimeout(siguienteHistoria,3000);
+
+}else{
+
+setTimeout(()=>{
+
+h.style.display="none";
+document.getElementById("sobre").style.display="block";
+
+},3000);
+
+}
+
+}
+
+siguienteHistoria();
+
+/* CARTA */
+
+let paginas=[
+"Quería escribirte algo especial.",
+"Por eso hice esta página.",
+"A veces las palabras no alcanzan.",
+"Pero al menos quería intentarlo."
+];
+
+let paginaActual=0;
+let i=0;
+
+function escribir(){
+
+let texto=document.getElementById("texto");
+
+if(i<paginas[paginaActual].length){
+
+texto.innerHTML+=paginas[paginaActual].charAt(i);
+i++;
+setTimeout(escribir,40);
+
+}
+
+}
+
+function mostrarPagina(){
+
+i=0;
+document.getElementById("texto").innerHTML="";
+escribir();
+
+}
+
+function siguiente(){
+
+if(paginaActual<paginas.length-1){
+
+paginaActual++;
+mostrarPagina();
+
+}else{
+
+document.getElementById("sobre").style.display="none";
+document.getElementById("final").style.display="block";
+
+}
+
+}
+
+function anterior(){
+
+if(paginaActual>0){
+
+paginaActual--;
+mostrarPagina();
+
+}
+
+}
+
+function abrirCarta(){
+
+let sobre=document.getElementById("sobre");
+
+sobre.classList.add("abierto");
+
+mostrarPagina();
+
+document.getElementById("musica").play().catch(()=>{});
+
+}
+
+/* RESPUESTA */
+
+function respuesta(){
+
+document.getElementById("final").style.display="none";
+document.getElementById("mensajeFinal").style.display="block";
+
+crearParticulas();
+
+/* CAMBIAR CANCION */
+
+let musica=document.getElementById("musica");
+
+musica.src="musica2.mp3";
+
+musica.play();
+
+}
+
+/* PARTICULAS */
+
+function crearParticulas(){
+
+for(let i=0;i<40;i++){
+
+let p=document.createElement("div");
+
+p.className="particula";
+
+p.style.left=Math.random()*window.innerWidth+"px";
+p.style.top=Math.random()*window.innerHeight+"px";
+
+document.body.appendChild(p);
+
+}
+
+}
+
+/* BOTON SECRETO */
+
+function botonSecreto(){
+
+document.getElementById("secreto").innerText="Te dije que no lo presionaras 😤";
+
+}
+
+/* ESTRELLAS FUGACES ALEATORIAS */
+
+setInterval(()=>{
+
+let star=document.createElement("div");
+
+star.className="shooting-star";
+
+star.style.top=Math.random()*window.innerHeight+"px";
+
+document.body.appendChild(star);
+
+star.style.animation="shoot 3s linear";
+
+setTimeout(()=>{
+
+star.remove();
+
+},3000);
+
+},6000);
+
+</script>
+
+</body>
+</html>
